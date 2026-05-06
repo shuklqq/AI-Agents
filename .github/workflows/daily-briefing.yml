@@ -1,0 +1,75 @@
+name: Daily Morning Briefing
+
+on:
+  schedule:
+    - cron: '30 2 * * 1-5'   # 08:00 IST (UTC+5:30) on weekdays
+  workflow_dispatch:           # manual trigger from the Actions tab
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Restore pip cache to speed up repeated runs
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('daily-briefing/pyproject.toml') }}
+          restore-keys: ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -e .
+        working-directory: daily-briefing
+
+      # Write the Google OAuth token from the secret before the run.
+      # Generate this secret locally with:
+      #   base64 -i daily-briefing/auth/tokens/oauth_tokens.json | tr -d '\n'
+      # Then store the output as GOOGLE_OAUTH_TOKEN_B64 in repo secrets.
+      - name: Restore Google OAuth token
+        run: |
+          mkdir -p daily-briefing/auth/tokens
+          echo "${{ secrets.GOOGLE_OAUTH_TOKEN_B64 }}" | base64 -d > daily-briefing/auth/tokens/oauth_tokens.json
+
+      - name: Run briefing
+        working-directory: daily-briefing
+        env:
+          # Anthropic
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ secrets.CLAUDE_MODEL }}
+
+          # JIRA
+          JIRA_SERVER: ${{ secrets.JIRA_SERVER }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+
+          # Google — client_id/secret only needed for re-auth, not normal runs
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+
+          # Slack
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_USER_ID: ${{ secrets.SLACK_USER_ID }}
+          SLACK_DM_CHANNEL: ${{ secrets.SLACK_DM_CHANNEL }}
+
+          # GitHub
+          GITHUB_TOKEN: ${{ secrets.BRIEFING_GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ secrets.GITHUB_USERNAME }}
+
+          # PagerDuty (optional)
+          PAGERDUTY_API_TOKEN: ${{ secrets.PAGERDUTY_API_TOKEN }}
+          PAGERDUTY_USER_EMAIL: ${{ secrets.PAGERDUTY_USER_EMAIL }}
+
+          # Email
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+
+          # No "terminal" here — stdout is public in Actions logs
+          DELIVERY_MODES: "slack_dm,email"
+
+        run: python main.py run-now

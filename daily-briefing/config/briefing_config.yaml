@@ -1,0 +1,63 @@
+# ── JIRA ──────────────────────────────────────────────────────────────────────
+jira:
+  project_keys:
+    - "ENG"
+    - "INFRA"
+  max_issues: 25
+  blocked_label: "blocked"
+  priority_threshold: "Medium"       # Surface Medium, High, Critical (not Low)
+  stale_days: 14                     # Flag tickets idle longer than this
+
+# ── GitHub ────────────────────────────────────────────────────────────────────
+github:
+  repos:
+    - "myorg/backend-api"
+    - "myorg/frontend-app"
+  pr_aging_days: 2                   # Flag review-requested PRs older than N days
+  max_prs_per_repo: 10
+
+# ── Slack ─────────────────────────────────────────────────────────────────────
+slack:
+  channels_to_monitor:
+    - "C0INCIDENTS"                  # Replace with real channel IDs
+    - "C0ENG_GENERAL"
+  lookback_hours: 20
+  max_threads_per_channel: 5
+
+# ── Google Calendar ────────────────────────────────────────────────────────────
+calendar:
+  calendar_ids:
+    - "primary"
+  days_ahead: 3                      # Show meetings for today + N days
+
+# ── Cross-cutting analysis ─────────────────────────────────────────────────────
+analysis:
+  deadline_cluster_window_days: 5    # Alert when N+ deadlines fall within this window
+  deadline_cluster_threshold: 3
+  sprint_burndown_warning_days: 3    # Alert if sprint ends within N days
+  sprint_open_ticket_threshold: 4   # and user has more than this many open tickets
+  focus_block_min_minutes: 60        # Minimum free block to surface as focus time
+
+# ── Optional features (set enabled: false to disable) ─────────────────────────
+features:
+  standup_prep:
+    enabled: true
+    lookback_hours: 20               # How far back to scan yesterday's commits
+  ci_build_failures:
+    enabled: true
+  dependabot_alerts:
+    enabled: true
+  stale_tickets:
+    enabled: true
+  sprint_burndown:
+    enabled: false                   # Requires JIRA sprint board config
+  focus_time_windows:
+    enabled: true
+  tech_stack_digest:
+    enabled: false
+    feeds:
+      - "https://www.pythonweekly.com/rss/1"
+      - "https://golangweekly.com/rss"
+    max_items: 3
+  team_pr_activity:
+    enabled: true
