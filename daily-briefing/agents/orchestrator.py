@@ -14,6 +14,7 @@ import anthropic
 
 from config.loader import load_briefing_config
 from tools.definitions import TOOL_DEFINITIONS
+from tools.masking import mask_tool_result
 from agents.jira_agent import JiraAgent
 from agents.gmail_agent import GmailAgent
 from agents.calendar_agent import CalendarAgent
@@ -24,20 +25,26 @@ from agents.pagerduty_agent import PagerDutyAgent
 log = logging.getLogger(__name__)
 
 _SYSTEM_PROMPT = """\
-You are a personal engineering briefing assistant. Your job each morning is to:
+You are a personal engineering briefing assistant. Tool results contain only
+structural metadata — names, titles, and message content have been stripped for
+privacy. Reason entirely from the structural signals provided (priorities,
+statuses, ages, counts, flags, severities).
 
-1. Call all data-collection tools to gather fresh information from the user's work systems.
-   Collect JIRA, Gmail, Calendar, Slack, GitHub, and PagerDuty data in parallel thinking.
+Your job each morning is to:
+
+1. Call all data-collection tools to gather fresh information.
+   Collect JIRA, Gmail, Calendar, Slack, GitHub, and PagerDuty data.
 2. After all data is in, synthesize a concise structured morning brief.
-3. In your synthesis, identify and highlight cross-cutting concerns:
-   - Deadline clustering: if 3+ tickets have deadlines within a 5-day window, flag a "deadline crunch"
-   - PR aging: PRs where review has been waiting >2 days need urgent callout
-   - Blocked tickets: surface any tickets the user is blocked on or blocking others
-   - On-call: if the user is currently on-call, lead with active incidents
-   - Sprint burndown: if sprint ends soon with many open tickets, flag it
-4. For each meeting today, call get_meeting_prep_brief to pull related context.
+3. Identify and highlight cross-cutting concerns:
+   - Deadline clustering: if 3+ tickets have days_until_due within a 5-day window, flag a "deadline crunch"
+   - PR aging: PRs where is_aged=true need urgent callout
+   - Blocked tickets: surface any tickets where is_blocked=true
+   - On-call: if is_currently_oncall=true, lead with active incidents
+   - Overload signal: flag if today_count > 4 meetings or total_count > 15 tickets
+4. Do NOT call get_meeting_prep_brief — it requires content data that is unavailable.
 5. If a section has no items, OMIT it entirely. Do not write "No items found."
 6. Keep each section tight — bullet points only, no prose paragraphs.
+7. Use ref IDs (e.g. ENG-123) and anonymous labels (e.g. [repo-A]) as-is from the data.
 
 Today is {today}.
 """
@@ -134,10 +141,11 @@ class BriefingOrchestrator:
                     if block.type != "tool_use":
                         continue
                     result = self._dispatch(block.name, block.input)
+                    masked = mask_tool_result(block.name, result)
                     tool_results.append({
                         "type": "tool_result",
                         "tool_use_id": block.id,
-                        "content": self._cap(result),
+                        "content": self._cap(masked),
                     })
                 messages.append({"role": "user", "content": tool_results})
                 continue

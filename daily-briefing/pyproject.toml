@@ -7,7 +7,6 @@ dependencies = [
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
     "python-dotenv>=1.0",
-    "apscheduler>=3.10",
     "jira>=3.8",
     "google-api-python-client>=2.120",
     "google-auth>=2.28",

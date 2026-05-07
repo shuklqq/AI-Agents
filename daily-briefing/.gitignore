@@ -1,6 +1,14 @@
+# Secrets & credentials
 .env
 auth/tokens/
+
+# Personal config (contains org names, repo names, channel IDs)
+config/briefing_config.yaml
+
+# Runtime cache (contains live API responses)
 .cache/
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
@@ -8,4 +16,12 @@ __pycache__/
 venv/
 dist/
 *.egg-info/
+
+# OS
 .DS_Store
+
+# Logs
+*.log
+
+# launchd plist (contains local paths and personal info)
+*.plist

@@ -109,33 +109,6 @@ TOOL_DEFINITIONS: list[dict] = [
             "properties": {},
             "required": [],
         },
-    },
-    {
-        "name": "get_meeting_prep_brief",
-        "description": (
-            "For a specific calendar meeting, pull related JIRA tickets and recent "
-            "Slack threads to help the user arrive prepared. Uses keyword matching "
-            "on the meeting title and attendees."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "meeting_title": {
-                    "type": "string",
-                    "description": "Title or subject of the meeting.",
-                },
-                "meeting_time": {
-                    "type": "string",
-                    "description": "ISO 8601 start time of the meeting.",
-                },
-                "attendees": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "Attendee names or email addresses.",
-                },
-            },
-            "required": ["meeting_title"],
-        },
         # Stable last tool — cache control point for the entire tool array prefix
         "cache_control": {"type": "ephemeral"},
     },

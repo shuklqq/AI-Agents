@@ -1,7 +1,9 @@
+# Copy this file to briefing_config.yaml and fill in your values.
+
 # ── JIRA ──────────────────────────────────────────────────────────────────────
 jira:
   project_keys:
-    - "ENG"
+    - "ENG"           # Replace with your JIRA project keys
     - "INFRA"
   max_issues: 25
   blocked_label: "blocked"
@@ -11,16 +13,16 @@ jira:
 # ── GitHub ────────────────────────────────────────────────────────────────────
 github:
   repos:
-    - "myorg/backend-api"
-    - "myorg/frontend-app"
+    - "yourorg/repo-one"             # Replace with your actual repos
+    - "yourorg/repo-two"
   pr_aging_days: 2                   # Flag review-requested PRs older than N days
   max_prs_per_repo: 10
 
 # ── Slack ─────────────────────────────────────────────────────────────────────
 slack:
   channels_to_monitor:
-    - "C0INCIDENTS"                  # Replace with real channel IDs
-    - "C0ENG_GENERAL"
+    - "CYOURCHANNEL1"                # Replace with real Slack channel IDs
+    - "CYOURCHANNEL2"
   lookback_hours: 20
   max_threads_per_channel: 5
 

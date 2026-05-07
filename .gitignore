@@ -1,0 +1,31 @@
+# Secrets & credentials
+.env
+**/.env
+**/auth/tokens/
+
+# Personal config
+**/briefing_config.yaml
+
+# Runtime cache
+**/.cache/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+**/.venv/
+**/venv/
+**/dist/
+**/*.egg-info/
+
+# OS
+.DS_Store
+**/.DS_Store
+
+# Logs
+*.log
+**/*.log
+
+# launchd plists (contain local paths and personal info)
+*.plist
